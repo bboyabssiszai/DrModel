@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr.mmu Atomic Skills</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #081115;
+      --bg-deep: #02070a;
+      --panel: rgba(8, 18, 22, 0.56);
+      --line: rgba(206, 244, 231, 0.16);
+      --line-strong: rgba(244, 210, 152, 0.34);
+      --text: #f7f3ea;
+      --muted: rgba(247, 243, 234, 0.74);
+      --accent: #d7b178;
+      --accent-soft: #93dfd0;
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Manrope", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(147, 223, 208, 0.12), transparent 28%),
+        radial-gradient(circle at 84% 76%, rgba(215, 177, 120, 0.14), transparent 24%),
+        linear-gradient(135deg, var(--bg-deep) 0%, var(--bg) 48%, #122028 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -4%;
+      background:
+        linear-gradient(180deg, rgba(2, 7, 10, 0.22), rgba(2, 7, 10, 0.82)),
+        url("./superdog.png") center 10% / min(42vw, 560px) auto no-repeat;
+      filter: blur(10px) saturate(1.02) brightness(0.5);
+      transform: scale(1.08);
+      z-index: -2;
+    }
+
+    .page {
+      width: min(1280px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 20px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 22px;
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(5, 11, 14, 0.58);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      display: block;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .nav a {
+      padding: 12px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .nav a:hover {
+      transform: translateY(-2px);
+      border-color: rgba(215, 177, 120, 0.28);
+      background: rgba(215, 177, 120, 0.1);
+    }
+
+    .hero {
+      padding: 56px 0 24px;
+      text-align: center;
+    }
+
+    .hero p {
+      margin: 0 0 14px;
+      color: rgba(247, 243, 234, 0.72);
+      letter-spacing: 0.22em;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(2.1rem, 4vw, 4rem);
+      line-height: 1.18;
+      letter-spacing: 0.04em;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 34px;
+    }
+
+    .skill-card {
+      min-height: 320px;
+      padding: 28px;
+      border-radius: 30px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
+        rgba(7, 16, 20, 0.42);
+      backdrop-filter: blur(24px);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      animation: cardGlow 7s ease-in-out infinite alternate;
+    }
+
+    .skill-card::before {
+      content: "";
+      position: absolute;
+      inset: auto -22% 74% auto;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(147, 223, 208, 0.2), transparent 70%);
+      z-index: -1;
+    }
+
+    .skill-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.08) 47%, transparent 72%);
+      transform: translateX(-130%);
+      animation: sweep 9s linear infinite;
+      z-index: -1;
+    }
+
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #fff5e8;
+      background: rgba(215, 177, 120, 0.15);
+      border: 1px solid rgba(215, 177, 120, 0.28);
+    }
+
+    .skill-card h2 {
+      margin: 18px 0 10px;
+      font-size: 1.5rem;
+      letter-spacing: 0.04em;
+    }
+
+    .skill-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 0.96rem;
+      min-height: 92px;
+    }
+
+    .skill-meta {
+      display: grid;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .skill-meta span {
+      display: inline-flex;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .skill-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 24px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .skill-action:hover {
+      transform: translateY(-2px);
+      border-color: rgba(215, 177, 120, 0.28);
+      background: rgba(215, 177, 120, 0.1);
+    }
+
+    .footer-note {
+      text-align: center;
+      padding-top: 28px;
+      color: rgba(247, 243, 234, 0.5);
+      font-size: 0.84rem;
+      letter-spacing: 0.08em;
+    }
+
+    @keyframes sweep {
+      0% { transform: translateX(-130%); }
+      100% { transform: translateX(130%); }
+    }
+
+    @keyframes cardGlow {
+      0% { box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42); }
+      100% { box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(215, 177, 120, 0.05); }
+    }
+
+    @media (max-width: 980px) {
+      .skills-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .skills-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .skill-card {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        width: min(100% - 22px, 100%);
+      }
+
+      .topbar {
+        padding: 16px;
+        border-radius: 22px;
+      }
+
+      .nav a,
+      .skill-action {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="Dr.mmu Skill Hub">
+        <img class="brand-mark" src="./dr-mmu-logo.svg" alt="Dr.mmu logo">
+        <span class="brand-text">
+          <span class="brand-title">Dr.mmu</span>
+          <span class="brand-subtitle">Atomic Skills</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="./index.html">返回首页</a>
+        <a href="./atomic-skills.html">原子能力skill</a>
+        <a href="./index.html#smart-orchestration">智能编排skill</a>
+        <a href="./index.html#cooperation">业务合作</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <p>Atomic Skills</p>
+      <h1>原子能力 skill 展示区</h1>
+    </section>
+
+    <section class="skills-grid" aria-label="Atomic skill cards">
+      <article class="skill-card">
+        <span class="skill-tag">SKILL 01</span>
+        <h2>知识库构建</h2>
+        <p>面向业务知识沉淀与结构化整理，支持把文档、FAQ、流程规范和经验内容整理成可检索、可复用的知识资产。</p>
+        <div class="skill-meta">
+          <span>方向: 知识工程</span>
+          <span>价值: 降低知识分散</span>
+        </div>
+        <a class="skill-action" href="./index.html#about">查看平台说明</a>
+      </article>
+
+      <article class="skill-card">
+        <span class="skill-tag">SKILL 02</span>
+        <h2>多模态检索</h2>
+        <p>支持文本、图片等多种信息形态的联合召回与匹配，适合素材查找、内容理解和复杂信息定位场景。</p>
+        <div class="skill-meta">
+          <span>方向: 检索能力</span>
+          <span>价值: 提升召回效率</span>
+        </div>
+        <a class="skill-action" href="./index.html#smart-orchestration">查看编排入口</a>
+      </article>
+
+      <article class="skill-card">
+        <span class="skill-tag">SKILL 03</span>
+        <h2>音色匹配</h2>
+        <p>根据目标内容、人物设定或品牌表达需求，快速筛选最贴近的音色风格，用于提升声音表达的一致性与契合度。</p>
+        <div class="skill-meta">
+          <span>方向: 声音能力</span>
+          <span>价值: 提升匹配准确度</span>
+        </div>
+        <a class="skill-action" href="./index.html#cooperation">发起业务合作</a>
+      </article>
+
+      <article class="skill-card">
+        <span class="skill-tag">SKILL 04</span>
+        <h2>音色复刻</h2>
+        <p>面向特定音色的学习与复用，帮助业务在创作、配音或角色表达中快速建立稳定、可延展的声音资产。</p>
+        <div class="skill-meta">
+          <span>方向: 声音生成</span>
+          <span>价值: 形成声音资产</span>
+        </div>
+        <a class="skill-action" href="./index.html#cooperation">查看合作入口</a>
+      </article>
+
+      <article class="skill-card">
+        <span class="skill-tag">SKILL 05</span>
+        <h2>脚本创作</h2>
+        <p>围绕短视频、营销内容、角色对白和创意方案生成脚本草案，帮助业务更快完成从想法到内容雏形的转换。</p>
+        <div class="skill-meta">
+          <span>方向: 内容生成</span>
+          <span>价值: 提升创作效率</span>
+        </div>
+        <a class="skill-action" href="./index.html#smart-orchestration">结合首页 skill</a>
+      </article>
+
+      <article class="skill-card">
+        <span class="skill-tag">SKILL 06</span>
+        <h2>用户内容理解</h2>
+        <p>对用户生成内容进行语义识别、主题归纳和意图理解，为推荐、洞察、运营和创作辅助提供基础能力支撑。</p>
+        <div class="skill-meta">
+          <span>方向: 内容理解</span>
+          <span>价值: 支撑业务洞察</span>
+        </div>
+        <a class="skill-action" href="./index.html#about">回看整体定位</a>
+      </article>
+    </section>
+
+    <div class="footer-note">Dr.mmu Atomic Skills</div>
+  </main>
+</body>
+</html>

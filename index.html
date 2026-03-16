@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr.mmu Skill Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #071014;
+      --bg-deep: #02070a;
+      --panel: rgba(8, 18, 22, 0.56);
+      --panel-strong: rgba(7, 14, 18, 0.78);
+      --line: rgba(206, 244, 231, 0.16);
+      --line-strong: rgba(244, 210, 152, 0.34);
+      --text: #f7f3ea;
+      --muted: rgba(247, 243, 234, 0.74);
+      --accent: #d7b178;
+      --accent-soft: #93dfd0;
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
+      --glow-x: 50%;
+      --glow-y: 36%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      font-family: "Manrope", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(147, 223, 208, 0.12), transparent 28%),
+        radial-gradient(circle at 84% 76%, rgba(215, 177, 120, 0.14), transparent 24%),
+        linear-gradient(135deg, var(--bg-deep) 0%, var(--bg) 48%, #122028 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -4%;
+      background:
+        linear-gradient(180deg, rgba(2, 7, 10, 0.14), rgba(2, 7, 10, 0.68)),
+        url("./superdog.png") center 12% / min(54vw, 720px) auto no-repeat;
+      filter: blur(7px) saturate(1.08) brightness(0.84);
+      transform: scale(1.05);
+      animation: bgDrift 22s ease-in-out infinite alternate;
+      z-index: -3;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at var(--glow-x) var(--glow-y), rgba(255, 247, 230, 0.14), transparent 18%),
+        linear-gradient(180deg, rgba(2, 7, 10, 0.08), rgba(2, 7, 10, 0.74));
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    .orb,
+    .orb::before,
+    .orb::after {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(20px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .orb {
+      width: 23rem;
+      height: 23rem;
+      left: -4rem;
+      top: 20%;
+      background: rgba(147, 223, 208, 0.14);
+      animation: floatA 12s ease-in-out infinite;
+    }
+
+    .orb::before,
+    .orb::after {
+      content: "";
+    }
+
+    .orb::before {
+      width: 14rem;
+      height: 14rem;
+      right: -70vw;
+      top: 34vh;
+      background: rgba(215, 177, 120, 0.13);
+      animation: floatB 14s ease-in-out infinite;
+    }
+
+    .orb::after {
+      width: 11rem;
+      height: 11rem;
+      left: 38vw;
+      top: -8vh;
+      background: rgba(255, 255, 255, 0.08);
+      animation: floatC 16s ease-in-out infinite;
+    }
+
+    .page {
+      position: relative;
+      width: min(1280px, calc(100% - 40px));
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 20px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 22px;
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(5, 11, 14, 0.58);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+      position: sticky;
+      top: 18px;
+      z-index: 10;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      display: block;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .nav a {
+      padding: 12px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .nav a:hover {
+      transform: translateY(-2px);
+      border-color: rgba(215, 177, 120, 0.28);
+      background: rgba(215, 177, 120, 0.1);
+    }
+
+    .hero {
+      min-height: calc(100vh - 120px);
+      display: grid;
+      align-items: center;
+      padding: 30px 0 36px;
+    }
+
+    .hero-inner {
+      width: 100%;
+      display: grid;
+      justify-items: center;
+      gap: 28px;
+    }
+
+    .slogan {
+      text-align: center;
+      max-width: 920px;
+      padding-top: min(25vh, 210px);
+      text-shadow: 0 18px 40px rgba(0, 0, 0, 0.46);
+    }
+
+    .slogan p {
+      margin: 0 0 14px;
+      color: rgba(247, 243, 234, 0.72);
+      letter-spacing: 0.24em;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+    }
+
+    .slogan h1 {
+      margin: 0;
+      font-family: "Noto Serif SC", serif;
+      font-size: clamp(2.3rem, 5vw, 4.8rem);
+      line-height: 1.16;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .gold-word {
+      color: var(--accent);
+    }
+
+    .skill-card {
+      width: min(940px, 100%);
+      margin-top: min(9vh, 84px);
+      padding: 34px;
+      border-radius: 30px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
+        rgba(7, 16, 20, 0.42);
+      backdrop-filter: blur(24px);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      animation: cardGlow 7s ease-in-out infinite alternate;
+    }
+
+    .skill-card::before {
+      content: "";
+      position: absolute;
+      inset: auto -20% 72% auto;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(147, 223, 208, 0.22), transparent 70%);
+      z-index: -1;
+    }
+
+    .skill-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.1) 47%, transparent 72%);
+      transform: translateX(-130%);
+      animation: sweep 9s linear infinite;
+      z-index: -1;
+    }
+
+    .skill-top,
+    .section-head,
+    .skill-footer,
+    .cooperate-box {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .skill-tag,
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #fff5e8;
+      background: rgba(215, 177, 120, 0.15);
+      border: 1px solid rgba(215, 177, 120, 0.28);
+    }
+
+    .skill-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .skill-links a,
+    .ghost-link,
+    .primary-link {
+      text-decoration: none;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 11px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .skill-links a.primary,
+    .primary-link {
+      background: linear-gradient(135deg, rgba(215, 177, 120, 0.2), rgba(147, 223, 208, 0.18));
+      border-color: var(--line-strong);
+    }
+
+    .skill-links a:hover,
+    .ghost-link:hover,
+    .primary-link:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .skill-card h2,
+    .section-block h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      letter-spacing: 0.04em;
+    }
+
+    .skill-card p,
+    .section-copy,
+    .cooperate-copy {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    .skill-grid,
+    .info-grid {
+      display: grid;
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .skill-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .info-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .skill-grid article,
+    .info-grid article,
+    .cooperate-item {
+      padding: 16px 16px 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .skill-grid strong,
+    .info-grid strong,
+    .cooperate-item strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      color: #fff7ea;
+    }
+
+    .skill-grid span,
+    .info-grid span,
+    .cooperate-item span {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    .skill-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .skill-meta span {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .skill-footer .cta {
+      text-decoration: none;
+      color: #0a1316;
+      background: #f5eddf;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+      box-shadow: 0 12px 28px rgba(245, 237, 223, 0.18);
+      white-space: nowrap;
+    }
+
+    .skill-footer .cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(245, 237, 223, 0.22);
+    }
+
+    .section-block {
+      margin-top: 26px;
+      padding: 34px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(6, 13, 16, 0.6);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+    }
+
+    .section-copy {
+      max-width: 760px;
+      margin-top: 6px;
+    }
+
+    .section-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .cooperate-box {
+      margin-top: 24px;
+      align-items: stretch;
+    }
+
+    .cooperate-copy {
+      flex: 1.1;
+      padding: 24px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .cooperate-grid {
+      flex: 1;
+      display: grid;
+      gap: 14px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .contact-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .contact-card strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      color: #fff7ea;
+    }
+
+    .contact-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      min-height: 52px;
+    }
+
+    .contact-card a {
+      margin-top: 14px;
+      text-decoration: none;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .contact-card a:hover {
+      transform: translateY(-2px);
+      border-color: rgba(215, 177, 120, 0.28);
+      background: rgba(215, 177, 120, 0.1);
+    }
+
+    .footer-note {
+      text-align: center;
+      padding-top: 24px;
+      color: rgba(247, 243, 234, 0.5);
+      font-size: 0.84rem;
+      letter-spacing: 0.08em;
+    }
+
+    @keyframes bgDrift {
+      0% {
+        transform: scale(1.05) translate3d(0, 0, 0);
+      }
+      100% {
+        transform: scale(1.1) translate3d(0, -1.6%, 0);
+      }
+    }
+
+    @keyframes floatA {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(18px, -18px, 0); }
+    }
+
+    @keyframes floatB {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(-24px, 18px, 0); }
+    }
+
+    @keyframes floatC {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(12px, 26px, 0); }
+    }
+
+    @keyframes sweep {
+      0% { transform: translateX(-130%); }
+      100% { transform: translateX(130%); }
+    }
+
+    @keyframes cardGlow {
+      0% { box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42); }
+      100% { box-shadow: 0 34px 90px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(215, 177, 120, 0.05); }
+    }
+
+    @media (max-width: 980px) {
+      .skill-top,
+      .skill-footer,
+      .section-head,
+      .cooperate-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .skill-links,
+      .nav {
+        justify-content: flex-start;
+      }
+
+      .skill-grid,
+      .info-grid,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        position: static;
+      }
+
+      .slogan {
+        padding-top: min(18vh, 120px);
+      }
+
+      .skill-card,
+      .section-block {
+        padding: 22px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        width: min(100% - 22px, 100%);
+      }
+
+      .topbar {
+        padding: 16px;
+        border-radius: 22px;
+      }
+
+      .nav a,
+      .skill-links a,
+      .skill-footer .cta,
+      .ghost-link,
+      .primary-link {
+        width: 100%;
+        text-align: center;
+      }
+
+      body::before {
+        background-size: 88vw auto;
+        background-position: center 10%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb" aria-hidden="true"></div>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="Dr.mmu Skill Hub">
+        <img class="brand-mark" src="./dr-mmu-logo.svg" alt="Dr.mmu logo">
+        <span class="brand-text">
+          <span class="brand-title">Dr.mmu</span>
+          <span class="brand-subtitle">Skill Hub</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="./atomic-skills.html">原子能力skill</a>
+        <a href="#smart-orchestration">智能编排skill</a>
+        <a href="#about">说明</a>
+        <a href="#cooperation">业务合作</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="slogan">
+          <p>Dr.mmu Skill Market</p>
+          <h1>让业务变得<span class="gold-word">智能</span>且<span class="gold-word">简单</span></h1>
+          <p class="lede">Smart inside, simple outside</p>
+        </div>
+
+        <section class="skill-card" id="smart-orchestration">
+          <div class="skill-top">
+            <div>
+              <span class="skill-tag">LATEST SKILL</span>
+            </div>
+            <div class="skill-links">
+              <a class="primary" href="https://bboyabssiszai.github.io/Openclaw_story/openclaw_toolsystem.html" target="_blank" rel="noopener noreferrer">打开 Github 页面</a>
+              <a href="./kwali-image.zip" download>直接下载压缩包</a>
+              <a href="./kwali-image-ai-download-guide.md" target="_blank" rel="noopener noreferrer">AI 下载说明</a>
+            </div>
+          </div>
+
+          <h2>kwali-image</h2>
+          <p>
+            面向文生图场景的图片生成 skill，适合把自然语言需求快速转成图像生成链路，也适合被其他 AI 编程工具直接下载、解压并接入工作流。
+          </p>
+
+          <div class="skill-grid">
+            <article>
+              <strong>文生图直接调用</strong>
+              <span>输入 prompt、主题或场景描述后，可直接进入图片生成流程。</span>
+            </article>
+            <article>
+              <strong>透明动态卡片展示</strong>
+              <span>首页重点突出最新上新的 skill，视觉上保持独立、轻盈和可聚焦。</span>
+            </article>
+            <article>
+              <strong>适合 AI 工具接入</strong>
+              <span>同时提供 Github 页面、压缩包和专用 markdown 下载说明，方便自动化集成。</span>
+            </article>
+          </div>
+
+          <div class="skill-footer">
+            <div class="skill-meta">
+              <span>Skill Path: ./kwali-image</span>
+              <span>Archive: ./kwali-image.zip</span>
+              <span>Guide: ./kwali-image-ai-download-guide.md</span>
+            </div>
+            <a class="cta" href="./kwali-image-ai-download-guide.md" download>查看接入说明</a>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="section-block" id="about">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">ABOUT</span>
+          <h2>平台说明</h2>
+        </div>
+      </div>
+      <p class="section-copy">
+        这个站点用于对外展示部门核心原子能力与智能编排能力。首页突出最新 skill，原子能力页用于承载后续逐步扩充的 skill 矩阵，方便面向业务、合作方和 AI 工具统一分发。
+      </p>
+      <div class="info-grid">
+        <article>
+          <strong>展示方式</strong>
+          <span>通过统一的 skill 卡片规范，呈现能力名称、用途、接入方式和下载入口。</span>
+        </article>
+        <article>
+          <strong>扩展方式</strong>
+          <span>后续可以继续在同一风格下新增更多 skill 卡片，不需要重新设计整个站点。</span>
+        </article>
+      </div>
+      <div class="section-actions">
+        <a class="primary-link" href="./atomic-skills.html">查看原子能力页</a>
+        <a class="ghost-link" href="./kwali-image-ai-download-guide.md" target="_blank" rel="noopener noreferrer">打开 AI 下载说明</a>
+      </div>
+    </section>
+
+    <section class="section-block" id="cooperation">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">COOPERATION</span>
+          <h2>业务合作与联系入口</h2>
+        </div>
+      </div>
+      <div class="cooperate-box">
+        <div class="cooperate-copy">
+          该页面当前作为中台 skill 对外展示入口，适合承接新能力介绍、业务接入说明、联合共建和能力试用。考虑到你还没有给出固定邮箱或手机号，我先把业务合作区做成真实可点击的合作入口，业务方可以直接打开能力页面、下载技能包或查看 AI 接入说明发起对接。
+        </div>
+        <div class="cooperate-grid">
+          <article class="cooperate-item">
+            <strong>对接场景</strong>
+            <span>文生图、自动化创作、内容工作台、业务流程智能化。</span>
+          </article>
+          <article class="cooperate-item">
+            <strong>合作方式</strong>
+            <span>Skill 接入、联合方案共建、业务试点、页面持续扩展。</span>
+          </article>
+        </div>
+      </div>
+      <div class="contact-grid">
+        <article class="contact-card">
+          <strong>能力主页</strong>
+          <span>查看对外展示页面，了解当前 skill 市场与整体能力说明。</span>
+          <a href="https://bboyabssiszai.github.io/Openclaw_story/openclaw_toolsystem.html" target="_blank" rel="noopener noreferrer">打开 Github 页面</a>
+        </article>
+        <article class="contact-card">
+          <strong>下载通道</strong>
+          <span>直接获取最新 `kwali-image` 技能包，便于业务方快速试用与落地。</span>
+          <a href="./kwali-image.zip" download>下载 skill 压缩包</a>
+        </article>
+        <article class="contact-card">
+          <strong>接入说明</strong>
+          <span>为 AI 编程工具和自动化工作流准备的标准下载与接入说明。</span>
+          <a href="./kwali-image-ai-download-guide.md" target="_blank" rel="noopener noreferrer">查看 AI 接入说明</a>
+        </article>
+      </div>
+    </section>
+
+    <div class="footer-note">Dr.mmu Skill Market</div>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+
+    window.addEventListener("pointermove", (event) => {
+      const x = (event.clientX / window.innerWidth) * 100;
+      const y = (event.clientY / window.innerHeight) * 100;
+      root.style.setProperty("--glow-x", `${x}%`);
+      root.style.setProperty("--glow-y", `${y}%`);
+    });
+  </script>
+</body>
+</html>
